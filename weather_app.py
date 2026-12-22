@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template_string, request
 import requests
 
@@ -58,9 +59,8 @@ HTML_TEMPLATE = """
 """
 
 def fetch_weather(city_name: str):
-    # 1. Convert city name to latitude & longitude
     geo_res = requests.get(
-        "https://geocoding-api.open-meteo.com/v1/search",
+        "https://open-meteo.com",
         params={"name": city_name, "count": 1, "language": "en", "format": "json"},
         timeout=5,
     ).json()
@@ -73,9 +73,8 @@ def fetch_weather(city_name: str):
     lat, lon = place["latitude"], place["longitude"]
     label = f"{place['name']}, {place.get('country', '')}".strip(", ")
 
-    # 2. Fetch current weather for those coordinates
     wx_res = requests.get(
-        "https://api.open-meteo.com/v1/forecast",
+        "https://open-meteo.com",
         params={
             "latitude": lat,
             "longitude": lon,
@@ -107,4 +106,5 @@ def index():
     return render_template_string(HTML_TEMPLATE, city=city, weather=weather, error=error)
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
